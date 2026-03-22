@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>MARKS&amp;WEB 接客おすすめ提案ツール</title>
+  <style>
+    /* ============================================================
+       リセット・基本設定
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg:         #faf9f7;
+      --color-surface:    #ffffff;
+      --color-primary:    #6b8f71;   /* ナチュラルグリーン */
+      --color-primary-dk: #4e6e54;
+      --color-accent:     #c8a97e;   /* ウォームベージュ */
+      --color-text:       #333333;
+      --color-text-sub:   #777777;
+      --color-border:     #e0dbd4;
+      --color-tag-bg:     #eef3ee;
+      --color-tag-text:   #4e6e54;
+      --color-error:      #c0392b;
+      --color-card-head:  #f3efe9;
+      --radius-card:      14px;
+      --radius-btn:       10px;
+      --shadow-card:      0 2px 12px rgba(0,0,0,0.08);
+      --font-main:        'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.7;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* ============================================================
+       ヘッダー
+    ============================================================ */
+    .app-header {
+      background: var(--color-primary);
+      color: #fff;
+      text-align: center;
+      padding: 20px 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .app-header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .app-header p {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: 3px;
+      letter-spacing: 0.03em;
+    }
+
+    /* ============================================================
+       メインコンテナ
+    ============================================================ */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* ============================================================
+       セクションカード
+    ============================================================ */
+    .section-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--color-primary-dk);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-tag-bg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 16px;
+      background: var(--color-primary);
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       フォーム要素
+    ============================================================ */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: var(--color-text);
+    }
+
+    .form-label .required {
+      color: var(--color-error);
+      margin-left: 4px;
+      font-size: 0.78rem;
+    }
+
+    .form-label .hint {
+      color: var(--color-text-sub);
+      font-size: 0.75rem;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: var(--font-main);
+      background: #fff;
+      color: var(--color-text);
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(107,143,113,0.15);
+    }
+
+    input.error,
+    select.error,
+    textarea.error {
+      border-color: var(--color-error);
+    }
+
+    .error-msg {
+      color: var(--color-error);
+      font-size: 0.78rem;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .error-msg.show { display: block; }
+
+    /* セレクト矢印 */
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      content: '▼';
+      font-size: 0.65rem;
+      color: var(--color-text-sub);
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    /* 予算プリセット */
+    .budget-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      padding: 7px 14px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 20px;
+      background: #fff;
+      font-size: 0.82rem;
+      color: var(--color-text-sub);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-main);
+    }
+
+    .preset-btn:active,
+    .preset-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #fff;
+    }
+
+    /* 自由入力欄 */
+    .free-input-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .free-input-wrap.show { display: block; }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       ボタン
+    ============================================================ */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: var(--font-main);
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 4px 12px rgba(107,143,113,0.35);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:active {
+      background: var(--color-primary-dk);
+      transform: scale(0.98);
+    }
+
+    .btn-reset {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: var(--color-text-sub);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-btn);
+      font-size: 0.9rem;
+      font-family: var(--font-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-reset:active {
+      background: var(--color-border);
+    }
+
+    /* ============================================================
+       結果エリア
+    ============================================================ */
+    #result-area {
+      display: none;
+    }
+
+    #result-area.show { display: block; }
+
+    /* ペルソナカード */
+    .persona-card {
+      background: linear-gradient(135deg, #eef3ee 0%, #f5f0e8 100%);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 18px 18px;
+      margin-bottom: 18px;
+    }
+
+    .persona-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--color-primary-dk);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .persona-label::before {
+      content: '👤';
+      font-size: 0.9rem;
+    }
+
+    .persona-text {
+      font-size: 0.92rem;
+      color: var(--color-text);
+      line-height: 1.8;
+    }
+
+    /* 接客コメント */
+    .staff-comment {
+      background: #fff8f0;
+      border-left: 4px solid var(--color-accent);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #7a5c2e;
+      line-height: 1.7;
+    }
+
+    .staff-comment::before {
+      content: '💬 ';
+    }
+
+    /* 結果タイトル */
+    .result-section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--color-primary-dk);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-section-title span.badge {
+      background: var(--color-primary);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* 商品カード */
+    .product-card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    .product-card:active {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+
+    .product-card-head {
+      background: var(--color-card-head);
+      padding: 13px 16px 10px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .product-rank {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--color-primary-dk);
+      background: var(--color-tag-bg);
+      border: 1px solid var(--color-primary);
+      border-radius: 4px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .product-rank.rank-1 {
+      background: #fff3e0;
+      border-color: var(--color-accent);
+      color: #8a5c1e;
+    }
+
+    .product-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-text);
+      flex: 1;
+      line-height: 1.45;
+    }
+
+    .product-price {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--color-primary-dk);
+      white-space: nowrap;
+    }
+
+    .product-price-label {
+      font-size: 0.7rem;
+      color: var(--color-text-sub);
+      font-weight: 400;
+    }
+
+    .product-card-body {
+      padding: 14px 16px;
+    }
+
+    /* タグ */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      background: var(--color-tag-bg);
+      color: var(--color-tag-text);
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag.tag-scent {
+      background: #f0e8f5;
+      color: #6a3d8f;
+    }
+
+    .tag.tag-usage {
+      background: #e8f0f5;
+      color: #1a5276;
+    }
+
+    /* 評価バー */
+    .score-bar-wrap {
+      margin-bottom: 12px;
+    }
+
+    .score-bar-label {
+      font-size: 0.73rem;
+      color: var(--color-text-sub);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .score-bar-label span:last-child {
+      font-weight: 700;
+      color: var(--color-primary-dk);
+    }
+
+    .score-bar-bg {
+      background: #e8ede8;
+      border-radius: 6px;
+      height: 7px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+      border-radius: 6px;
+      transition: width 0.6s ease;
+    }
+
+    /* 特徴・理由 */
+    .product-feature {
+      font-size: 0.85rem;
+      color: var(--color-text);
+      margin-bottom: 8px;
+      line-height: 1.7;
+    }
+
+    .product-reason {
+      background: #f5f9f5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.83rem;
+      color: var(--color-primary-dk);
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .product-reason::before {
+      content: '✓ おすすめ理由：';
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* URLリンク */
+    .product-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-primary);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-radius: 8px;
+      text-align: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .product-link:active {
+      background: var(--color-primary-dk);
+    }
+
+    .product-link::after {
+      content: '→';
+    }
+
+    /* セット提案 */
+    .set-card {
+      background: #fffbf5;
+      border: 2px solid var(--color-accent);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .set-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #8a5c1e;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .set-label::before { content: '🎁'; }
+
+    .set-names {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 6px;
+    }
+
+    .set-price {
+      font-size: 0.88rem;
+      color: var(--color-primary-dk);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .set-reason {
+      font-size: 0.82rem;
+      color: #7a5c2e;
+      line-height: 1.7;
+    }
+
+    /* フォールバック */
+    .fallback-card {
+      background: #fff8f0;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .fallback-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #8a5c1e;
+      margin-bottom: 10px;
+    }
+
+    .fallback-list {
+      list-style: none;
+    }
+
+    .fallback-list li {
+      font-size: 0.85rem;
+      color: var(--color-text);
+      padding: 6px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .fallback-list li:last-child { border-bottom: none; }
+
+    /* ============================================================
+       その他
+    ============================================================ */
+    .divider {
+      height: 1px;
+      background: var(--color-border);
+      margin: 20px 0;
+    }
+
+    .scroll-to-result {
+      display: none;
+    }
+
+    /* アニメーション */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    /* フッター */
+    .app-footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--color-text-sub);
+      padding: 20px 16px 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     ヘッダー
+============================================================ -->
+<header class="app-header">
+  <h1>MARKS&amp;WEB 接客おすすめ提案</h1>
+  <p>お客さまの情報を入力して、最適な商品を提案します</p>
+</header>
+
+<div class="container">
+
+  <!-- ============================================================
+       入力フォーム
+  ============================================================ -->
+  <div class="section-card" id="form-card">
+    <div class="section-title">お客さま情報を入力</div>
+
+    <!-- 予算 -->
+    <div class="form-group">
+      <label class="form-label" for="budget">
+        ご予算
+        <span class="required">*</span>
+        <span class="hint">（税込・円）</span>
+      </label>
+      <input type="number" id="budget" placeholder="例：3000" min="500" step="100" />
+      <div class="error-msg" id="budget-error">予算を入力してください</div>
+
+      <!-- プリセットボタン -->
+      <div class="budget-presets">
+        <button class="preset-btn" data-value="2000">〜2,000円</button>
+        <button class="preset-btn" data-value="3000">〜3,000円</button>
+        <button class="preset-btn" data-value="5000">〜5,000円</button>
+        <button class="preset-btn" data-value="8000">〜8,000円</button>
+        <button class="preset-btn" data-value="10000">〜10,000円</button>
+        <button class="preset-btn" data-value="15000">〜15,000円</button>
+      </div>
+    </div>
+
+    <!-- 誰にあげるか -->
+    <div class="form-group">
+      <label class="form-label" for="recipient">
+        贈る相手
+        <span class="required">*</span>
+      </label>
+      <div class="select-wrap">
+        <select id="recipient">
+          <option value="">選択してください</option>
+          <option value="自分">自分</option>
+          <option value="友人">友人</option>
+          <option value="恋人">恋人</option>
+          <option value="職場の上司">職場の上司</option>
+          <option value="職場の部下・同僚">職場の部下・同僚</option>
+          <option value="家族">家族</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="error-msg" id="recipient-error">贈る相手を選択してください</div>
+
+      <!-- 「その他」の場合の自由入力 -->
+      <div class="free-input-wrap" id="recipient-free-wrap">
+        <input type="text" id="recipient-free" placeholder="例：親戚・先生・お世話になった方など" />
+      </div>
+    </div>
+
+    <!-- 対象者の年齢 -->
+    <div class="form-group">
+      <label class="form-label" for="age">
+        対象者の年齢
+        <span class="required">*</span>
+        <span class="hint">（歳）</span>
+      </label>
+      <input type="number" id="age" placeholder="例：35" min="1" max="100" />
+      <div class="error-msg" id="age-error">年齢を入力してください</div>
+    </div>
+
+    <!-- 性別 -->
+    <div class="form-group">
+      <label class="form-label" for="gender">性別</label>
+      <div class="select-wrap">
+        <select id="gender">
+          <option value="未回答">未回答</option>
+          <option value="女性">女性</option>
+          <option value="男性">男性</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 用途 -->
+    <div class="form-group">
+      <label class="form-label" for="usage">
+        用途
+        <span class="required">*</span>
+      </label>
+      <div class="select-wrap">
+        <select id="usage">
+          <option value="">選択してください</option>
+          <option value="プレゼント">プレゼント</option>
+          <option value="お祝い">お祝い</option>
+          <option value="お礼">お礼</option>
+          <option value="自分用">自分用</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="error-msg" id="usage-error">用途を選択してください</div>
+
+      <!-- 「その他」の場合の自由入力 -->
+      <div class="free-input-wrap" id="usage-free-wrap">
+        <input type="text" id="usage-free" placeholder="例：産休のご挨拶・記念日など" />
+      </div>
+    </div>
+
+    <!-- 提案ボタン -->
+    <button class="btn-primary" id="suggest-btn" onclick="handleSuggest()">
+      ✦ おすすめ商品を提案する
+    </button>
+    <button class="btn-reset" onclick="handleReset()">
+      リセット
+    </button>
+  </div>
+
+  <!-- ============================================================
+       結果エリア
+  ============================================================ -->
+  <div id="result-area">
+
+    <!-- ペルソナカード -->
+    <div class="persona-card animate-in" id="persona-card">
+      <div class="persona-label">お客さまのイメージ</div>
+      <div class="persona-text" id="persona-text"></div>
+      <div class="staff-comment" id="staff-comment"></div>
+    </div>
+
+    <!-- セット提案 -->
+    <div id="set-area"></div>
+
+    <!-- 単品おすすめ -->
+    <div class="result-section-title">
+      おすすめ商品
+      <span class="badge" id="result-count-badge"></span>
+    </div>
+    <div id="products-area"></div>
+
+    <!-- フォールバック -->
+    <div id="fallback-area"></div>
+
+    <!-- 区切り -->
+    <div class="divider"></div>
+    <button class="btn-reset" onclick="scrollToForm()">
+      ▲ 入力内容を変更する
+    </button>
+  </div>
+
+</div>
+
+<footer class="app-footer">
+  MARKS&amp;WEB 接客サポートツール ／ 価格はすべて税込
+</footer>
+
+<script>
+/* ============================================================
+   ■ 商品マスタ
+   ここを編集して商品を追加・変更してください。
+
+   各フィールドの説明：
+   - name        : 商品名
+   - category    : カテゴリ（タグ表示に使用）
+   - price       : 税込価格（円・整数）
+   - targetTags  : 対象関係（「自分」「友人」「恋人」「職場の上司」「職場の部下・同僚」「家族」「その他」）
+   - genderTags  : 性別（「男性」「女性」「その他」「未回答」を含めるとユニセックス扱い）
+   - ageRange    : 対象年齢レンジ [最小, 最大]
+   - usageTags   : 用途（「プレゼント」「お祝い」「お礼」「自分用」「その他」）
+   - scentType   : 香りタイプ（「リラックス」「フローラル」「シトラス」「グリーン」「ハーバル」「フレッシュ」「なし」）
+   - features    : 特徴タグ（スコアリングに使用）
+   - description : 商品の特徴文（カードに表示）
+   - reasonTemplate : おすすめ理由のベース文
+   - url         : 商品ページURL
+============================================================ */
+const products = [
+
+  /* ── ハンドケア ── */
+  {
+    name: "ハーバルハンドソープ",
+    category: "ハンドソープ",
+    price: 1540,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の部下・同僚", "職場の上司", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [20, 70],
+    usageTags: ["プレゼント", "お礼", "自分用", "お祝い", "その他"],
+    scentType: "ハーバル",
+    features: ["実用的", "万人向け", "清潔感", "日常使い", "コスパ良"],
+    description: "植物由来成分と天然ハーブエキス配合のハンドソープ。やさしい泡立ちで手肌にやさしく、香りも穏やか。",
+    reasonTemplate: "毎日使いやすく、贈りやすい定番アイテム。実用性が高く、年代・性別を問いません。",
+    url: "https://www.marksandweb.com/collections/hand-care"
+  },
+  {
+    name: "ハーバルハンドクリーム",
+    category: "ハンドクリーム",
+    price: 1760,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の部下・同僚", "職場の上司", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [20, 70],
+    usageTags: ["プレゼント", "お礼", "自分用", "お祝い", "その他"],
+    scentType: "ハーバル",
+    features: ["実用的", "万人向け", "清潔感", "日常使い", "保湿"],
+    description: "植物オイル・ハーブエキス配合で、べたつかずさらっとした使い心地。デスクやバッグに置きやすいサイズ感。",
+    reasonTemplate: "乾燥が気になる季節を問わず使える実用品。デスクでも使えるため、職場へのギフトにも最適です。",
+    url: "https://www.marksandweb.com/collections/hand-care"
+  },
+  {
+    name: "ハーバルハンドセラム",
+    category: "ハンドセラム",
+    price: 3190,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の上司", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [25, 70],
+    usageTags: ["プレゼント", "お祝い", "お礼", "自分用", "その他"],
+    scentType: "ハーバル",
+    features: ["上品", "保湿", "高機能", "清潔感", "特別感"],
+    description: "濃密な美容成分を配合したハンドセラム。角質ケアと保湿を同時に行い、ワンランク上のハンドケアを実現。",
+    reasonTemplate: "ハンドクリームよりもリッチな使用感で、自分へのご褒美・大切な方へのギフトに選ばれやすいアイテムです。",
+    url: "https://www.marksandweb.com/collections/hand-care"
+  },
+
+  /* ── ボディケア ── */
+  {
+    name: "ハーバルボディソープ",
+    category: "ボディソープ",
+    price: 2090,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の部下・同僚", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [15, 60],
+    usageTags: ["プレゼント", "自分用", "お礼", "その他"],
+    scentType: "ハーバル",
+    features: ["実用的", "日常使い", "リラックス", "セルフケア"],
+    description: "天然由来のハーブエキスと植物オイルを配合したボディソープ。泡立ちよく、入浴後も肌しっとり。",
+    reasonTemplate: "毎日のバスタイムを豊かにするアイテム。自分用・友人への実用ギフトとして人気があります。",
+    url: "https://www.marksandweb.com/collections/body-care"
+  },
+  {
+    name: "バスソルト",
+    category: "バスソルト",
+    price: 2750,
+    targetTags: ["自分", "友人", "家族", "恋人", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [20, 55],
+    usageTags: ["プレゼント", "お祝い", "自分用", "お礼", "その他"],
+    scentType: "リラックス",
+    features: ["癒し", "リラックス", "特別感", "セルフケア", "香り"],
+    description: "天然塩と植物エキスのブレンド。芳香と温浴効果でバスタイムをリラックスタイムに変えてくれる贅沢なアイテム。",
+    reasonTemplate: "バスタイムをリッチにする人気商品。癒しを求める方へのプレゼントとしておすすめです。",
+    url: "https://www.marksandweb.com/collections/body-care"
+  },
+
+  /* ── タオル ── */
+  {
+    name: "ハーバルオーガニックタオル（フェイスタオル）",
+    category: "タオル",
+    price: 2750,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の上司", "職場の部下・同僚", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [20, 70],
+    usageTags: ["プレゼント", "お祝い", "お礼", "自分用", "その他"],
+    scentType: "なし",
+    features: ["実用的", "上品", "清潔感", "万人向け", "無難"],
+    description: "やわらかな肌触りのオーガニックコットンタオル。実用的でありながら上質感があり、幅広い年代に喜ばれる。",
+    reasonTemplate: "香り・アレルギーの心配が少なく、実用的なため誰にでも贈りやすいギフトです。清潔感があり上司へのお渡しにも最適。",
+    url: "https://www.marksandweb.com/collections/towel"
+  },
+
+  /* ── 空間芳香 ── */
+  {
+    name: "ルームフレグランス（リードディフューザー）",
+    category: "空間芳香",
+    price: 5500,
+    targetTags: ["自分", "友人", "家族", "恋人", "職場の上司", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [25, 65],
+    usageTags: ["プレゼント", "お祝い", "お礼", "自分用", "その他"],
+    scentType: "フローラル",
+    features: ["特別感", "インテリア", "上品", "癒し", "香り", "プレミアム"],
+    description: "自然由来の香料を使ったリードディフューザー。空間にやさしい香りが広がり、インテリアとしても美しい。",
+    reasonTemplate: "空間を心地よく演出するリードディフューザー。上司・大切な方へのお祝いとして存在感のある一品です。",
+    url: "https://www.marksandweb.com/collections/aroma"
+  },
+  {
+    name: "サシェ",
+    category: "サシェ",
+    price: 990,
+    targetTags: ["自分", "友人", "家族", "恋人", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [15, 55],
+    usageTags: ["プレゼント", "お礼", "自分用", "その他"],
+    scentType: "フローラル",
+    features: ["かわいい", "プチギフト", "香り", "手軽"],
+    description: "クローゼットやバッグに入れてほのかな香りを楽しめるサシェ。ナチュラルな見た目でプチギフトにも最適。",
+    reasonTemplate: "予算を抑えたプチギフトに最適。他商品とのセット提案でも大活躍します。",
+    url: "https://www.marksandweb.com/collections/aroma"
+  },
+  {
+    name: "エッセンシャルオイル",
+    category: "アロマ",
+    price: 2420,
+    targetTags: ["自分", "友人", "家族", "恋人", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [20, 55],
+    usageTags: ["プレゼント", "自分用", "お礼", "その他"],
+    scentType: "シトラス",
+    features: ["アロマ", "リラックス", "セルフケア", "香り", "癒し"],
+    description: "厳選した植物から抽出した天然精油。ディフューザーやバスタイムなど、様々なシーンで活用できる万能アイテム。",
+    reasonTemplate: "リラックスが好きな方・アロマに興味のある方へのギフトとしておすすめです。",
+    url: "https://www.marksandweb.com/collections/aroma"
+  },
+
+  /* ── ギフトセット ── */
+  {
+    name: "ハンドケアギフトセット（ソープ＋クリーム）",
+    category: "ギフトセット",
+    price: 3630,
+    targetTags: ["友人", "家族", "恋人", "職場の上司", "職場の部下・同僚", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [20, 70],
+    usageTags: ["プレゼント", "お祝い", "お礼", "その他"],
+    scentType: "ハーバル",
+    features: ["実用的", "万人向け", "清潔感", "ギフト感", "セット"],
+    description: "ハンドソープとハンドクリームのセット。包装済みでそのまま渡せる贈り物として人気のギフトセット。",
+    reasonTemplate: "包装済みでそのまま渡せる安心感があります。実用的でありながらギフト感もある人気のセットです。",
+    url: "https://www.marksandweb.com/collections/gift"
+  },
+  {
+    name: "ボディケアギフトセット",
+    category: "ギフトセット",
+    price: 6050,
+    targetTags: ["友人", "家族", "恋人", "職場の上司", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [20, 60],
+    usageTags: ["プレゼント", "お祝い", "お礼", "その他"],
+    scentType: "ハーバル",
+    features: ["豪華", "特別感", "リラックス", "ギフト感", "セット", "癒し"],
+    description: "ボディソープ・バスソルト・ハンドクリームをセットにした充実のギフトセット。バスタイムを贅沢に演出。",
+    reasonTemplate: "バスタイムを丸ごと豊かにする豪華セット。特別なお祝いや感謝を伝えるシーンにぴったりです。",
+    url: "https://www.marksandweb.com/collections/gift"
+  },
+  {
+    name: "プレミアムギフトセット（ハンドセラム＋タオル）",
+    category: "ギフトセット",
+    price: 7700,
+    targetTags: ["職場の上司", "家族", "恋人", "友人", "その他"],
+    genderTags: ["男性", "女性", "その他", "未回答"],
+    ageRange: [30, 70],
+    usageTags: ["プレゼント", "お祝い", "お礼", "その他"],
+    scentType: "ハーバル",
+    features: ["上品", "高級感", "清潔感", "特別感", "ギフト感", "プレミアム", "セット"],
+    description: "ハンドセラムとオーガニックタオルを組み合わせたプレミアムセット。上質な贈り物として幅広いシーンで活躍。",
+    reasonTemplate: "上司・目上の方へのギフトとしても失礼がない高品質なセット。清潔感と上質感を両立しています。",
+    url: "https://www.marksandweb.com/collections/gift"
+  },
+  {
+    name: "ポーチ入りギフトセット（ミニサイズ2点）",
+    category: "ポーチギフト",
+    price: 4400,
+    targetTags: ["友人", "家族", "恋人", "職場の部下・同僚", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [20, 50],
+    usageTags: ["プレゼント", "お祝い", "お礼", "その他"],
+    scentType: "フローラル",
+    features: ["かわいい", "ギフト感", "実用的", "特別感", "持ち運びしやすい"],
+    description: "ミニサイズのハンドソープとハンドクリームをオリジナルポーチに入れたギフトセット。見た目の可愛さも人気。",
+    reasonTemplate: "見た目のかわいさとポーチの実用性が両立。友人・同僚へのプレゼントにぴったりです。",
+    url: "https://www.marksandweb.com/collections/gift"
+  },
+
+  /* ── 単品追加 ── */
+  {
+    name: "ハーバルボディミルク",
+    category: "ボディケア",
+    price: 3190,
+    targetTags: ["自分", "友人", "家族", "恋人", "その他"],
+    genderTags: ["女性", "その他", "未回答"],
+    ageRange: [18, 55],
+    usageTags: ["プレゼント", "自分用", "お礼", "その他"],
+    scentType: "ハーバル",
+    features: ["保湿", "セルフケア", "癒し", "日常使い", "実用的"],
+    description: "天然植物エキスを贅沢に配合したボディミルク。軽いテクスチャで肌なじみがよく、バスあがりに最適。",
+    reasonTemplate: "保湿ケアが好きな方・乾燥が気になる方へのプレゼントに。日常に取り入れやすい実用的なアイテムです。",
+    url: "https://www.marksandweb.com/collections/body-care"
+  }
+
+];
+
+/* ============================================================
+   ■ スコアリングロジック
+   各条件の一致度を点数化して順位を決定します。
+============================================================ */
+
+/**
+ * 1商品のスコアを計算する
+ * @param {Object} product - 商品オブジェクト
+ * @param {Object} input   - フォーム入力値
+ * @returns {number} スコア
+ */
+function calcScore(product, input) {
+  let score = 0;
+
+  const budget    = input.budget;
+  const recipient = input.recipient;
+  const age       = input.age;
+  const gender    = input.gender;
+  const usage     = input.usage;
+
+  /* --- 予算判定 --- */
+  if (product.price <= budget) {
+    // 予算内：使用率が高いほど高得点
+    const ratio = product.price / budget;
+    if (ratio >= 0.6) score += 40;       // 予算の60%〜100%  → 大加点
+    else if (ratio >= 0.3) score += 20;  // 予算の30%〜60%   → 中加点
+    else score += 8;                     // 30%未満（少し安すぎ） → 小加点
+  } else {
+    // 予算超過
+    const over = product.price - budget;
+    const pct  = over / budget;
+    if (pct <= 0.1) score -= 10;  // 10%以内超過 → 小減点（誤差範囲）
+    else score -= 60;             // 大きく超過 → 大減点
+  }
+
+  /* --- 贈る相手との関係 --- */
+  if (product.targetTags.includes(recipient)) {
+    score += 25;
+  }
+
+  /* --- 関係性別の特徴加点 --- */
+  if (recipient === "職場の上司") {
+    // 上司：無難・清潔感・実用を重視
+    if (hasAnyFeature(product, ["清潔感", "万人向け", "無難", "実用的", "上品", "高級感"])) score += 15;
+    if (hasAnyFeature(product, ["派手", "かわいい"])) score -= 10;
+  }
+  if (recipient === "恋人") {
+    // 恋人：香り・癒し・少し特別感
+    if (hasAnyFeature(product, ["香り", "癒し", "リラックス", "特別感", "かわいい"])) score += 12;
+  }
+  if (recipient === "家族") {
+    // 家族：実用的・日常使い
+    if (hasAnyFeature(product, ["実用的", "日常使い", "万人向け", "保湿"])) score += 10;
+  }
+  if (recipient === "自分") {
+    // 自分用：セルフケア・日常使い
+    if (hasAnyFeature(product, ["セルフケア", "日常使い", "実用的", "保湿"])) score += 12;
+    if (hasAnyFeature(product, ["アロマ", "リラックス"])) score += 8;
+  }
+  if (recipient === "友人") {
+    // 友人：バランス良く
+    if (hasAnyFeature(product, ["万人向け", "実用的", "かわいい", "プチギフト", "ギフト感"])) score += 10;
+  }
+
+  /* --- 年齢帯 --- */
+  const [minAge, maxAge] = product.ageRange;
+  if (age >= minAge && age <= maxAge) {
+    score += 15;
+  } else {
+    // 外れ度合いに応じて減点
+    const diff = Math.min(Math.abs(age - minAge), Math.abs(age - maxAge));
+    if (diff <= 5) score -= 5;
+    else score -= 15;
+  }
+
+  /* --- 性別 --- */
+  if (product.genderTags.includes(gender) || product.genderTags.includes("未回答")) {
+    score += 10;
+  } else if (product.genderTags.includes("その他")) {
+    score += 5;
+  } else {
+    score -= 10;
+  }
+
+  /* --- 用途 --- */
+  if (product.usageTags.includes(usage)) {
+    score += 20;
+  }
+
+  /* --- ギフトセットは「プレゼント・お祝い・お礼」で加点 --- */
+  if (product.category === "ギフトセット" || product.category === "ポーチギフト") {
+    if (["プレゼント", "お祝い", "お礼"].includes(usage)) score += 15;
+    if (usage === "自分用") score -= 10;
+  }
+
+  /* --- 「自分用」ならセット系より単品を優先 --- */
+  if (usage === "自分用" && product.features.includes("セット")) {
+    score -= 8;
+  }
+
+  return score;
+}
+
+/**
+ * 商品の features 配列に1つでも一致するキーワードがあるか確認
+ */
+function hasAnyFeature(product, keywords) {
+  return keywords.some(k => product.features.includes(k));
+}
+
+/**
+ * スコアを0〜100の表示用スコアに変換
+ */
+function normalizeScore(score, maxScore) {
+  if (maxScore <= 0) return 50;
+  const pct = (score / maxScore) * 100;
+  return Math.max(10, Math.min(100, Math.round(pct)));
+}
+
+/* ============================================================
+   ■ ペルソナ生成
+   入力値から自然な日本語の人物像テキストを生成します。
+============================================================ */
+function generatePersona(input) {
+  const { budget, recipient, age, gender, usage, recipientFree, usageFree } = input;
+
+  // 相手の呼び方を組み立て
+  const genderStr = gender === "未回答" ? "" : `${gender}の`;
+  const ageStr    = age ? `${age}代` : "";
+
+  // 年代ラベル
+  const decade = Math.floor(age / 10) * 10;
+  const ageLabel = decade >= 60 ? `${decade}代以上` : `${decade}代`;
+
+  // 関係性
+  const recipientLabel = recipient === "その他" && recipientFree
+    ? recipientFree
+    : recipient;
+
+  // 用途
+  const usageLabel = usage === "その他" && usageFree
+    ? usageFree
+    : usage;
+
+  // 人物描写テキストを関係性・年代・性別で切り替え
+  let personaLines = [];
+
+  // ① 基本像
+  const base = `${ageLabel}${genderStr}${recipientLabel}への${usageLabel}`;
+  personaLines.push(base + "。");
+
+  // ② 性質の描写
+  if (recipient === "職場の上司") {
+    personaLines.push(
+      "目上の方への贈り物のため、品格と清潔感を大切にしたいシーン。" +
+      "派手すぎず、使いやすく、受け取った方が困らないアイテムが求められます。"
+    );
+  } else if (recipient === "恋人") {
+    personaLines.push(
+      "大切なパートナーへの贈り物。" +
+      "香りや見た目のこだわりも喜ばれやすく、少し特別感のある選択肢も好まれます。"
+    );
+  } else if (recipient === "家族") {
+    if (age >= 50) {
+      personaLines.push(
+        "日常的に使える実用性を重視しながら、上質感や使い心地の良さも喜ばれるシーン。" +
+        "シンプルで体に優しい素材のものが安心です。"
+      );
+    } else {
+      personaLines.push(
+        "身近な家族への贈り物のため、日常使いで喜ばれる実用的なアイテムを中心に。" +
+        "好みを反映したパーソナルな選択もしやすいです。"
+      );
+    }
+  } else if (recipient === "友人") {
+    if (gender === "女性") {
+      personaLines.push(
+        "日常で使える実用的なアイテムを好みそう。" +
+        "香りや見た目のよさも重視する可能性が高く、かわいらしさも喜ばれます。"
+      );
+    } else if (gender === "男性") {
+      personaLines.push(
+        "清潔感があり使いやすいアイテムが喜ばれやすい。" +
+        "香りはやさしめ・ナチュラル系が無難です。"
+      );
+    } else {
+      personaLines.push(
+        "幅広い嗜好に対応できる、実用的でシンプルなアイテムがおすすめ。"
+      );
+    }
+  } else if (recipient === "職場の部下・同僚") {
+    personaLines.push(
+      "職場仲間への贈り物のため、実用的で受け取りやすいアイテムが好まれます。" +
+      "日常使いできるものや、デスクでも活躍するアイテムが喜ばれます。"
+    );
+  } else if (recipient === "自分") {
+    personaLines.push(
+      "日常のセルフケアを充実させたいシーン。" +
+      "自分の好みに合ったアイテムを選べる機会なので、使い心地や香りにこだわった一品もおすすめです。"
+    );
+  } else {
+    // その他
+    personaLines.push(
+      "大切な方への贈り物として、実用性と品のあるアイテムが求められます。"
+    );
+  }
+
+  // ③ 予算感のコメント
+  if (budget <= 2000) {
+    personaLines.push("予算は控えめ。コスパよく、シンプルに気持ちを伝えられる一品が向いています。");
+  } else if (budget <= 5000) {
+    personaLines.push("程よい予算感で、単品からセットまで幅広い選択肢があります。");
+  } else if (budget <= 10000) {
+    personaLines.push("余裕のある予算のため、ギフトセットや少し特別感のある商品も検討できます。");
+  } else {
+    personaLines.push("高めの予算のため、プレミアムギフトや空間芳香アイテムなど上質な選択肢が適しています。");
+  }
+
+  return personaLines.join(" ");
+}
+
+/* ============================================================
+   ■ 接客コメント生成
+   ペルソナに応じた接客トークの例文を生成します。
+============================================================ */
+function generateStaffComment(input, topProducts) {
+  const { recipient, usage, gender, budget } = input;
+
+  const comments = [];
+
+  // 用途・関係別コメント
+  if (recipient === "職場の上司") {
+    comments.push("実用的で清潔感があり、目上の方へ渡しても失礼がない商品をご提案しています。");
+  } else if (recipient === "恋人") {
+    comments.push("香りを楽しみながら使えるため、リラックス系の贈り物として特別感が出ます。");
+  } else if (recipient === "家族") {
+    comments.push("毎日使えて実用性が高い商品です。家族にも安心して贈れるナチュラル素材を使用しています。");
+  } else if (recipient === "友人") {
+    comments.push("実用性が高く、贈りやすい組み合わせです。年齢・性別を問わず喜ばれやすい商品です。");
+  } else if (recipient === "自分") {
+    comments.push("毎日のケアをより豊かにしてくれる一品です。ぜひ自分へのご褒美としてお試しください。");
+  } else {
+    comments.push("ナチュラルな素材と上品な香りで、幅広いシーンでお使いいただけます。");
+  }
+
+  if (usage === "お祝い") {
+    comments.push("お祝いの贈り物として、包装をおつけすることもできます。");
+  }
+
+  if (topProducts.length > 0 && topProducts[0].category === "ギフトセット") {
+    comments.push("セット商品は包装済みでそのままお渡しいただけるため、特にギフトシーンに喜ばれています。");
+  }
+
+  return comments.slice(0, 2).join(" ");
+}
+
+/* ============================================================
+   ■ 組み合わせ（セット）提案ロジック
+   スコア上位の商品から2点セットを提案します。
+============================================================ */
+function generateSetSuggestion(rankedProducts, budget) {
+
+  // 相性の良いカテゴリペア
+  const goodPairs = [
+    ["ハンドソープ", "ハンドクリーム"],
+    ["ハンドセラム", "タオル"],
+    ["ボディソープ", "バスソルト"],
+    ["ハンドクリーム", "サシェ"],
+    ["ボディソープ", "ハンドクリーム"],
+    ["空間芳香", "サシェ"],
+    ["バスソルト", "ハンドクリーム"],
+    ["ボディケア", "ハンドクリーム"],
+    ["タオル", "ハンドソープ"],
+    ["アロマ", "サシェ"],
+  ];
+
+  // 上位商品の中から2点セットを探す
+  for (const [catA, catB] of goodPairs) {
+    const productA = rankedProducts.find(p => p.product.category === catA);
+    const productB = rankedProducts.find(p => p.product.category === catB);
+
+    if (productA && productB && productA !== productB) {
+      const totalPrice = productA.product.price + productB.product.price;
+      if (totalPrice <= budget * 1.05) { // 5%超過まで許容
+        return {
+          products: [productA.product, productB.product],
+          totalPrice: totalPrice,
+          reason: `「${productA.product.name}」と「${productB.product.name}」の組み合わせ。${productA.product.scentType !== "なし" ? "香りと実用性を兼ね備えた" : "実用的で"}、まとめて贈るとより喜ばれるセットです。`
+        };
+      }
+    }
+  }
+
+  return null;
+}
+
+/* ============================================================
+   ■ フォールバック提案
+   該当商品が少ない場合のカテゴリ提案
+============================================================ */
+function generateFallback(input) {
+  const { budget, recipient, gender, usage } = input;
+
+  const suggestions = [];
+
+  if (budget < 1500) {
+    suggestions.push("ご予算の範囲内では、サシェやミニサイズのハンドクリームがおすすめです。");
+  }
+
+  if (gender === "男性" && ["プレゼント", "お祝い"].includes(usage)) {
+    suggestions.push("男性向けには、ハーバル・フレッシュ系の香りのハンドソープやタオルが喜ばれやすいです。");
+  }
+
+  if (recipient === "職場の上司") {
+    suggestions.push("タオルやハンドソープなど、実用的で清潔感のあるカテゴリからお選びいただくと安心です。");
+  }
+
+  suggestions.push("MARKS&WEBのギフトページでは、予算・シーン別のラッピング提案もご覧いただけます。");
+
+  return suggestions;
+}
+
+/* ============================================================
+   ■ UI 操作関数
+============================================================ */
+
+/** 予算プリセットのセット */
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.getElementById('budget').value = this.dataset.value;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    clearError('budget');
+  });
+});
+
+/** 「その他」選択時に自由入力欄を表示 */
+document.getElementById('recipient').addEventListener('change', function() {
+  const wrap = document.getElementById('recipient-free-wrap');
+  if (this.value === 'その他') {
+    wrap.classList.add('show');
+  } else {
+    wrap.classList.remove('show');
+    document.getElementById('recipient-free').value = '';
+  }
+  clearError('recipient');
+});
+
+document.getElementById('usage').addEventListener('change', function() {
+  const wrap = document.getElementById('usage-free-wrap');
+  if (this.value === 'その他') {
+    wrap.classList.add('show');
+  } else {
+    wrap.classList.remove('show');
+    document.getElementById('usage-free').value = '';
+  }
+  clearError('usage');
+});
+
+/** バリデーション */
+function validateForm() {
+  let isValid = true;
+
+  const budget    = parseInt(document.getElementById('budget').value, 10);
+  const recipient = document.getElementById('recipient').value;
+  const age       = parseInt(document.getElementById('age').value, 10);
+  const usage     = document.getElementById('usage').value;
+
+  if (!budget || budget < 500) {
+    showError('budget', '500円以上の予算を入力してください');
+    isValid = false;
+  } else {
+    clearError('budget');
+  }
+
+  if (!recipient) {
+    showError('recipient', '贈る相手を選択してください');
+    isValid = false;
+  } else {
+    clearError('recipient');
+  }
+
+  if (!age || age < 1 || age > 100) {
+    showError('age', '正しい年齢を入力してください（1〜100）');
+    isValid = false;
+  } else {
+    clearError('age');
+  }
+
+  if (!usage) {
+    showError('usage', '用途を選択してください');
+    isValid = false;
+  } else {
+    clearError('usage');
+  }
+
+  return isValid;
+}
+
+function showError(fieldId, msg) {
+  document.getElementById(fieldId).classList.add('error');
+  const errEl = document.getElementById(fieldId + '-error');
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+  }
+}
+
+function clearError(fieldId) {
+  document.getElementById(fieldId).classList.remove('error');
+  const errEl = document.getElementById(fieldId + '-error');
+  if (errEl) errEl.classList.remove('show');
+}
+
+/** フォーム入力値を取得 */
+function getFormInput() {
+  return {
+    budget       : parseInt(document.getElementById('budget').value, 10),
+    recipient    : document.getElementById('recipient').value,
+    recipientFree: document.getElementById('recipient-free').value.trim(),
+    age          : parseInt(document.getElementById('age').value, 10),
+    gender       : document.getElementById('gender').value,
+    usage        : document.getElementById('usage').value,
+    usageFree    : document.getElementById('usage-free').value.trim()
+  };
+}
+
+/** メイン処理：提案を実行 */
+function handleSuggest() {
+  if (!validateForm()) return;
+
+  const input = getFormInput();
+
+  // --- スコア計算 ---
+  const scored = products.map(p => ({
+    product: p,
+    score: calcScore(p, input)
+  }));
+
+  // スコア降順でソート
+  scored.sort((a, b) => b.score - a.score);
+
+  // 最高スコア取得（表示用正規化に使用）
+  const maxScore = scored[0]?.score || 1;
+
+  // 予算内かつスコアが正の上位商品（最大5件）
+  const topProducts = scored
+    .filter(s => s.score > 0)
+    .slice(0, 5);
+
+  // --- ペルソナ生成 ---
+  const personaText = generatePersona(input);
+
+  // --- 接客コメント ---
+  const staffComment = generateStaffComment(input, topProducts);
+
+  // --- セット提案 ---
+  const setProposal = generateSetSuggestion(topProducts, input.budget);
+
+  // --- 結果描画 ---
+  renderResult({
+    input,
+    personaText,
+    staffComment,
+    topProducts,
+    maxScore,
+    setProposal,
+    allScored: scored
+  });
+
+  // 結果エリアへスクロール
+  const resultArea = document.getElementById('result-area');
+  resultArea.classList.add('show');
+  setTimeout(() => {
+    resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+/** 結果表示を描画 */
+function renderResult({ input, personaText, staffComment, topProducts, maxScore, setProposal, allScored }) {
+
+  // ペルソナ
+  document.getElementById('persona-text').textContent = personaText;
+  document.getElementById('staff-comment').textContent = staffComment;
+
+  // 商品件数バッジ
+  document.getElementById('result-count-badge').textContent =
+    topProducts.length > 0 ? `${topProducts.length}件` : '0件';
+
+  // セット提案エリア
+  const setArea = document.getElementById('set-area');
+  setArea.innerHTML = '';
+  if (setProposal) {
+    setArea.innerHTML = renderSetCard(setProposal, input);
+  }
+
+  // 商品カードエリア
+  const productsArea = document.getElementById('products-area');
+  productsArea.innerHTML = '';
+
+  if (topProducts.length === 0) {
+    // フォールバック
+    const fallbackArea = document.getElementById('fallback-area');
+    const fallbackLines = generateFallback(input);
+    fallbackArea.innerHTML = renderFallbackCard(fallbackLines);
+    productsArea.innerHTML = `
+      <div style="text-align:center; color:var(--color-text-sub); font-size:0.85rem; padding:20px 0;">
+        ご入力の条件に完全一致する商品が見つかりませんでした。<br>
+        予算を少し上げるか、条件を変えてお試しください。
+      </div>`;
+  } else {
+    document.getElementById('fallback-area').innerHTML = '';
+    topProducts.forEach((item, index) => {
+      const displayScore = normalizeScore(item.score, maxScore);
+      productsArea.innerHTML += renderProductCard(item.product, index + 1, displayScore, input);
+    });
+  }
+}
+
+/** 商品カードのHTMLを生成 */
+function renderProductCard(product, rank, displayScore, input) {
+  const priceStr = product.price.toLocaleString('ja-JP');
+  const rankLabel = rank === 1 ? '★ NO.1おすすめ' : `NO.${rank}`;
+  const rankClass = rank === 1 ? 'rank-1' : '';
+
+  // タグ生成
+  const featureTags = product.features.slice(0, 3).map(f =>
+    `<span class="tag">${f}</span>`
+  ).join('');
+  const scentTag = product.scentType !== "なし"
+    ? `<span class="tag tag-scent">🌿 ${product.scentType}系</span>`
+    : '';
+  const usageTag = `<span class="tag tag-usage">${product.category}</span>`;
+
+  // スコアバー
+  const scoreBar = `
+    <div class="score-bar-wrap">
+      <div class="score-bar-label">
+        <span>このお客さまへのおすすめ度</span>
+        <span>${displayScore}点</span>
+      </div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" style="width: ${displayScore}%"></div>
+      </div>
+    </div>`;
+
+  return `
+    <div class="product-card animate-in">
+      <div class="product-card-head">
+        <div>
+          <span class="product-rank ${rankClass}">${rankLabel}</span>
+          <div class="product-name">${product.name}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="product-price-label">税込</div>
+          <div class="product-price">¥${priceStr}</div>
+        </div>
+      </div>
+      <div class="product-card-body">
+        <div class="tag-list">
+          ${usageTag}${scentTag}${featureTags}
+        </div>
+        ${scoreBar}
+        <div class="product-feature">${product.description}</div>
+        <div class="product-reason">${product.reasonTemplate}</div>
+        <a href="${product.url}" target="_blank" rel="noopener noreferrer" class="product-link">
+          商品ページを見る
+        </a>
+      </div>
+    </div>`;
+}
+
+/** セット提案カードのHTMLを生成 */
+function renderSetCard(setProposal, input) {
+  const totalStr = setProposal.totalPrice.toLocaleString('ja-JP');
+  const names = setProposal.products.map(p => p.name).join(' ＋ ');
+  const budgetOver = setProposal.totalPrice > input.budget;
+  const budgetNote = budgetOver
+    ? `<span style="font-size:0.75rem; color:#c0392b;">（予算より${(setProposal.totalPrice - input.budget).toLocaleString('ja-JP')}円オーバー）</span>`
+    : '';
+
+  return `
+    <div class="result-section-title">セット提案 <span class="badge">1件</span></div>
+    <div class="set-card animate-in">
+      <div class="set-label">おすすめセット</div>
+      <div class="set-names">${names}</div>
+      <div class="set-price">合計 ¥${totalStr} ${budgetNote}</div>
+      <div class="set-reason">${setProposal.reason}</div>
+    </div>`;
+}
+
+/** フォールバックカードのHTMLを生成 */
+function renderFallbackCard(lines) {
+  const listItems = lines.map(l => `<li>${l}</li>`).join('');
+  return `
+    <div class="fallback-card animate-in">
+      <div class="fallback-title">💡 こんなカテゴリはいかがでしょう？</div>
+      <ul class="fallback-list">${listItems}</ul>
+      <a href="https://www.marksandweb.com/collections/gift"
+         target="_blank" rel="noopener noreferrer" class="product-link"
+         style="margin-top:12px;">
+        ギフトページを見る
+      </a>
+    </div>`;
+}
+
+/** リセット処理 */
+function handleReset() {
+  // フォームリセット
+  document.getElementById('budget').value = '';
+  document.getElementById('recipient').value = '';
+  document.getElementById('age').value = '';
+  document.getElementById('gender').value = '未回答';
+  document.getElementById('usage').value = '';
+  document.getElementById('recipient-free').value = '';
+  document.getElementById('usage-free').value = '';
+
+  // 自由入力欄を閉じる
+  document.getElementById('recipient-free-wrap').classList.remove('show');
+  document.getElementById('usage-free-wrap').classList.remove('show');
+
+  // エラーをクリア
+  ['budget', 'recipient', 'age', 'usage'].forEach(id => clearError(id));
+
+  // プリセットボタンをリセット
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+
+  // 結果エリアを非表示
+  document.getElementById('result-area').classList.remove('show');
+
+  // フォームの先頭へスクロール
+  document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/** フォームへ戻るスクロール */
+function scrollToForm() {
+  document.getElementById('form-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+</script>
+</body>
+</html>
